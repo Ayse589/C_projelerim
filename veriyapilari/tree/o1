@@ -1,0 +1,289 @@
+#include <stdio.h>
+#include <stdlib.h>
+struct node {
+	int data;
+	struct node* right;
+	struct node* left;
+};
+struct node* newNode(int x) {
+	struct node* yeni = (struct node*)malloc(sizeof(struct node));
+	yeni->data = x;
+	yeni->right = NULL;
+	yeni->left = NULL;
+	return yeni;
+}
+// sol kök sağ şeklinde dolaşma
+void inorder(struct node* root) {
+	if (root == NULL) {
+		return;
+	}
+	inorder(root->left);
+	printf("%d\t", root->data); // kök ortada yazdırılır
+	inorder(root->right);
+}
+// kök sol sağ şeklinde dolaşma
+void preorder(struct node* root) { // kök sol sağ
+	if (root == NULL) {
+		return;
+	}
+	printf("%d\t", root->data); // kök önce yazdırılır  
+	preorder(root->left);
+	preorder(root->right);
+}
+// sol sağ kök şeklinde dolaşma
+void postorder(struct node* root) { // sol sağ kök
+	if (root == NULL) {
+		return;
+	}
+	postorder(root->left);
+	postorder(root->right);
+	printf("%d\t", root->data); // kök en son yazdırılır
+}
+
+// belirli bir seviyedeki düğümleri yazdırma fonksiyonu
+void printLevel(struct node* root, int level) {// belirli bir seviyedeki düğümleri yazdırma
+	if (root == NULL)
+		return;
+	if (level == 1) { // istenen seviyeye ulaşıldı
+		printf("%d\t", root->data);
+	}
+	else if (level > 1) { // alt seviyelere in
+		printLevel(root->left, level - 1);
+		printLevel(root->right, level - 1);
+	}
+}
+
+// boyut / yükseklik ölçme
+int cHeight(struct node* root) {
+	if (root == NULL)
+		return 0;
+	else {
+		int lHeight = cHeight(root->left);
+		int rHeight = cHeight(root->right);
+		//printf("agac yuksekligi sag:%d\n", rHeight);
+		//printf("agac yuksekligi sol:%d\n", lHeight);
+		if (lHeight > rHeight) {
+			return (lHeight + 1);
+		}
+		else
+			return (rHeight + 1);
+	}
+}
+int countn(struct node* root, int level) {
+	if (root == NULL) return 0;
+	if (level == 0) return 1;
+
+	return countn(root->left, level - 1) + countn(root->right, level - 1);
+}
+int search(struct node* root, int key) { // aranma fonksiyonu
+	if (root == NULL) {
+		return -1;
+	}
+		if (root->data == key){
+			return root->data;
+	}
+
+	if (root->data < key) {
+		return search(root->right, key);
+	}
+
+	if (root->data > key) {
+		return search(root->left, key);
+	}
+
+}
+
+//bool arama(struct node* root, int key) {
+//	if (root == NULL) {
+//		return false;
+//	}
+//	if (root->data == key) {
+//		return true;
+//	}
+//	else if (key < root->data) {
+//		return arama(root->left, key);
+//	}
+//	else {
+//		return arama(root->right, key);
+//	}
+//}
+
+struct node* insert(struct node* root, int key) {
+	if (root == NULL)
+		return newNode(key);
+	if (root->data < key) {
+		root->right = insert(root->right, key);  // ✓ Atama eklendi
+	}
+	else if (root->data > key) {
+		root->left = insert(root->left, key);    // ✓ Atama eklendi
+	}
+	// ✓ Her durumda return
+	return root;
+}
+
+// ağacın dengeli olup olmadığını kontrol eden fonksiyon
+int isBalance(struct node* root) {
+	if (root == NULL)
+		return 1;
+	int lHeight = cHeight(root->left);
+	int rHeight = cHeight(root->right);
+	if (abs(lHeight - rHeight) > 1)
+		return 0;
+	return(isBalance(root->left) && isBalance(root->right)); // sol ve sağ alt ağaçları aynı anda kontrol et
+}
+
+int dengeliMi(struct node* root) {
+	if (root == NULL)
+		return 0;  // boş ağacın yüksekliği 0
+
+	int solYukseklik = dengeliMi(root->left);
+	if (solYukseklik == -1) return -1;  // sol dengesiz
+
+	int sagYukseklik = dengeliMi(root->right);
+	if (sagYukseklik == -1) return -1;  // sağ dengesiz
+
+	// yükseklik farkı 1'den fazla ise dengesiz (-1 döner)
+	if (abs(solYukseklik - sagYukseklik) > 1)
+		return -1;
+
+	// yüksekliği döner (1 + max)
+	return 1 + (solYukseklik > sagYukseklik ? solYukseklik : sagYukseklik);
+}
+// ağacı silme fonksiyonu
+void deleteTree(struct node* root) {
+	if (root == NULL)
+		return;
+	deleteTree(root->left); // sol alt ağacı sil
+	printf("Silinen dugum: %d\n", root->data);
+	deleteTree(root->right); // sağ alt ağacı sil
+	free(root);
+}
+
+int yaprak(struct node* root) {
+	if (root == NULL)  return 0;
+	if (root->left == NULL && root->right == NULL)
+		return 1;
+	return (yaprak(root->left) + yaprak(root->right));
+}
+
+int sumT(struct node* root) {
+	if (root == NULL) {
+		return 0;
+	}
+	int sum = root->data;
+	if (root->left != NULL) {
+		sum += sumT(root->left);
+	}
+	if (root->right != NULL) {
+		sum += sumT(root->right);
+	}
+	return sum;
+}
+
+int findMax(struct node* root) {
+	if (root == NULL) {
+		return -1; // veya uygun bir hata değeri
+	}
+	int max = root->data;
+	int leftMax = findMax(root->left);
+	int rightMax = findMax(root->right);
+	if (leftMax > max) {
+		max = leftMax;
+	}
+	if (rightMax > max) {
+		max = rightMax;
+	}
+	return max;
+}
+
+struct node* insert(struct node* root, int x) {
+	if (root == NULL)
+		return newNode(x);
+	if (x < root->data)
+		root->left = insert(root->left,x);
+
+	else if(x > root->data)
+		root->right = insert(root->right,x);
+	return root;
+
+}
+struct node *hesapla(struct node *root,int x){// bararnan degerden buyuk ilk elemanı dondurur
+	if (root == NULL) {
+		return NULL;
+	}
+	if (root->data > x) {
+		struct node* temp = hesapla(root->left, x);
+		if (temp == NULL) return root;
+		else return temp;
+	}
+	else return hesapla(root->right, x);
+}
+
+
+
+
+// Ana program
+int main() {
+	struct node* tree = newNode(5);
+	tree->left = newNode(1);
+	tree->left->left = newNode(3);
+	tree->right = newNode(8);
+	tree->right->right = newNode(12);
+	tree->right->left = newNode(7);
+
+	int sonuc = isBalance(tree);
+	if (sonuc == 1) {
+		printf("Agac dengeli.\n");
+	}
+	else
+	{
+		printf("Agac dengesiz.\n");
+	}
+	int dengeMi = dengeliMi(tree);
+
+	printf("Dengeli mi:%d\n", dengeMi);
+
+
+	
+	struct node* tree2 = NULL;
+
+	tree2 = insert(tree2, 12);
+	 tree2=insert(tree2, 10);
+	 tree2=insert(tree2, 14);
+	tree2=insert(tree2, 17);
+	tree2=insert(tree2, 9);
+	tree2=insert(tree2, 11);
+	struct node* temp = hesapla(tree2, 13);
+	printf("sonuc %d :", temp->data);
+
+
+int  bulunan1 = search(tree, 10);//ÇALIŞMIYOR
+	//if (bulunan1 != NULL)
+		printf("Bulunan1:%d\n", bulunan1);
+	//else
+	//	printf("Bulunan1: Bulunamadi\n");
+int  bulunan2 = search(tree2, 14);//ÇALIŞMIYOR
+
+	//if (bulunan2 != NULL)
+		printf("Bulunan2:%d\n", bulunan2);
+	//else
+	//	printf("Bulunan2: Bulunamadi\n");
+
+
+	//printf("sagin sagi=%d\n", tree->right->right->data);
+	printf("Inorder dolasma:\n");
+	inorder(tree2);//sol kök sağ
+	//printLevel(tree, 2);
+	printf("\n Yuksekligi:%d\n", cHeight(tree));
+	printf("ikinici agac yuksekligi:%d\n", cHeight(tree2));
+
+	printf("agactaki toplam dugum sayisi:%d\n", sumT(tree));
+	printf("ikinci agactaki toplam dugum sayisi:%d\n", sumT(tree2));
+	printf("agacaki en buyuk deger:%d\n", findMax(tree));
+	printf("ikinci agactaki en buyuk deger:%d\n", findMax(tree2));
+	int count = countn(tree, 2);
+	printf("Belirli seviyedeki dugum sayisi:%d\n", count);
+	//deleteTree(tree); printf("\n");
+	//deleteTree(tree2);
+	return 0;
+}
